@@ -6,7 +6,8 @@
 - [x] Verify that AVPlayer can play [the direct stream](playback.md) and receive a track title.
 - [x] Create a native Xcode app target, a hosted test target, a shared scheme and a menu bar panel.
 - [x] Create the public MIT repository.
-- [ ] Finish shipping setup. Run the build and offline tests on pull requests. Document the manual Mac checks, configure reviews and protect the default branch.
+- [x] Document the [manual Mac checks](../AGENTS.md#proof) and configure automatic reviews.
+- [ ] Verify the build, offline tests and automatic reviews on a pull request, then protect the default branch.
 
 ## 2. Play Couleur 3 and control it from macOS
 
