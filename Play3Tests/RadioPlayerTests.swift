@@ -20,6 +20,61 @@ private final class TestStream: RadioStream {
 
 @MainActor
 struct RadioPlayerTests {
+  @Test func trackFollowsLivePlayback() throws {
+    let stream = TestStream()
+    let radio = RadioPlayer { stream }
+    let first = try #require(Track(streamTitle: "  A-Team  - Médaille - Live  "))
+    #expect(first.artist == "A-Team")
+    #expect(first.title == "Médaille - Live")
+
+    radio.play()
+    stream.report?(.track(first))
+    #expect(radio.track == nil)
+    stream.report?(.playing)
+    #expect(radio.track == first)
+    #expect((radio.content as? RadioContent)?.programName == "A-Team — Médaille - Live")
+
+    stream.report?(.track(Track(streamTitle: "Another artist - Next song")))
+    #expect(radio.track?.title == "Next song")
+    #expect((radio.content as? RadioContent)?.programName == "Another artist — Next song")
+    stream.report?(.track(nil))
+    #expect(radio.track == nil)
+    let station = try #require(radio.content as? RadioContent)
+    #expect(station.stationName == "Couleur 3")
+    #expect(station.programName == nil)
+    #expect(radio.state == .live)
+  }
+
+  @Test(arguments: ["", "Couleur 3", " - Song", "Artist -  "])
+  func ignoresIncompleteTrackInfo(_ value: String) {
+    #expect(Track(streamTitle: value) == nil)
+  }
+
+  @Test(arguments: [false, true])
+  func discardsOldTrackOnDisconnect(failed: Bool) throws {
+    let first = TestStream()
+    let next = TestStream()
+    var stream = first
+    let radio = RadioPlayer { stream }
+    let old = try #require(Track(streamTitle: "Artist - Previous song"))
+    radio.play()
+    first.report?(.playing)
+    first.report?(.track(old))
+    if failed {
+      first.report?(.failed)
+    } else {
+      radio.pause()
+    }
+    #expect(radio.track == nil)
+    #expect((radio.content as? RadioContent)?.programName == nil)
+
+    stream = next
+    radio.play()
+    next.report?(.playing)
+    first.report?(.track(old))
+    #expect(radio.track == nil)
+  }
+
   @Test func waitsForPlayAndIgnoresDuplicateCommands() {
     var connections = 0
     let stream = TestStream()

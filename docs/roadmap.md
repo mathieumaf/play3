@@ -30,5 +30,6 @@ Cover state transitions, duplicate commands and late player callbacks with offli
 
 ## 4. Add track discovery
 
-1. Display the current artist and title when the stream supplies reliable metadata. Check a full song transition and a spoken segment. Clear stale data on pause, error or reconnect and fall back to the station name.
-2. Offer **Search in Apple Music** on a track. Send the query only on click. Start with an encoded search for artist and title. Consider direct song links once matching is reliable.
+- [x] Display the current artist and title in the panel and Control Center. Clear stale data on pause, error or reconnect and fall back to the station name.
+- [ ] Check a spoken segment on air to see whether the station clears the last song.
+- [ ] Offer **Search in Apple Music** on a track. Send the query only on click. Start with an encoded search for artist and title. Consider direct song links once matching is reliable.

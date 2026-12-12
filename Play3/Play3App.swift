@@ -9,7 +9,7 @@ struct Play3App: App {
 
   var body: some Scene {
     MenuBarExtra {
-      RadioPanel(state: radio.state, toggle: toggle)
+      RadioPanel(state: radio.state, track: radio.track, toggle: toggle)
     } label: {
       Image(systemName: radio.state == .live ? "radio.fill" : "radio")
         .accessibilityLabel("Play3")
@@ -32,6 +32,7 @@ struct Play3App: App {
 
 private struct RadioPanel: View {
   let state: RadioPlayer.State
+  let track: Track?
   let toggle: () -> Void
 
   private var status: String {
@@ -80,6 +81,18 @@ private struct RadioPanel: View {
           .controlSize(.extraLarge)
           .tint(.pink)
           .help(action.title)
+      }
+      if let track {
+        VStack(alignment: .leading, spacing: 3) {
+          Text(verbatim: track.title)
+            .font(.headline)
+            .lineLimit(2)
+          Text(verbatim: track.artist)
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .help("\(track.title) — \(track.artist)")
       }
       Divider()
       Button {
