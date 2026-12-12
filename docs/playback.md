@@ -26,8 +26,8 @@ The title is free text. One sample cannot establish how reliably it tracks song 
 
 ## Native integration
 
-- Use SwiftUI’s [MenuBarExtra](https://developer.apple.com/documentation/swiftui/menubarextra) with the window style for the panel. Keep the player and media session alive at app scope.
-- Route panel and system commands through the same playback model. On pause, detach the current item. On resume, create a new item at the live edge. Ignore callbacks from discarded items.
-- Use a local [Now Playing](https://developer.apple.com/documentation/nowplaying) session with [RadioContent](https://developer.apple.com/documentation/nowplaying/radiocontent) and live duration. Expose play, pause and toggle. Omit seeking and track navigation.
+The app owns a [RadioPlayer](../Play3/RadioPlayer.swift) independently of the [MenuBarExtra](https://developer.apple.com/documentation/swiftui/menubarextra) panel. The first press of **Play** creates a local [Now Playing session](https://developer.apple.com/documentation/nowplaying/publishing-media-sessions) using live radio content. The panel and macOS share the same play, pause and toggle actions. macOS chooses which player receives global media keys.
 
-A small Swift 6 sample using these menu and session types passed type checking with Xcode 27.2 targeting macOS 27.0. Audible output, media key routing and Control Center behavior still need the [on-device checks](roadmap.md).
+Each connection gets a new [LiveStream](../Play3/LiveStream.swift). The player reports **Live** when AVPlayer enters the playing state. During a stall, it returns to **Connecting**. A failed or ended stream, or 20 seconds of continuous buffering, releases the connection and offers **Retry**. Pause cancels the pending connection or drops the playing item. Resume always opens the live URL again.
+
+Run the [on-device checks](roadmap.md) for changes to media routing. The offline tests use simulated stream events and never contact the broadcaster.
