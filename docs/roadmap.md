@@ -32,4 +32,5 @@ Cover state transitions, duplicate commands and late player callbacks with offli
 
 - [x] Display the current artist and title in the panel and Control Center. Clear stale data on pause, error or reconnect and fall back to the station name.
 - [ ] Check a spoken segment on air to see whether the station clears the last song.
-- [ ] Offer **Search in Apple Music** on a track. Send the query only on click. Start with an encoded search for artist and title. Consider direct song links once matching is reliable.
+- [x] Offer **Search in Apple Music** on the current track. Open an encoded search for artist and title only on click.
+- [ ] Consider direct song links once matching is reliable.

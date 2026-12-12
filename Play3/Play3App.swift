@@ -82,16 +82,24 @@ private struct RadioPanel: View {
           .tint(.pink)
           .help(action.title)
       }
-      if let track {
-        VStack(alignment: .leading, spacing: 3) {
-          Text(verbatim: track.title)
-            .font(.headline)
-            .lineLimit(2)
-          Text(verbatim: track.artist)
-            .foregroundStyle(.secondary)
-            .lineLimit(1)
+      if let track, let url = track.appleMusicSearchURL {
+        Link(destination: url) {
+          VStack(alignment: .leading, spacing: 3) {
+            Text(verbatim: track.title)
+              .font(.headline)
+              .lineLimit(2)
+            Text(verbatim: track.artist)
+              .foregroundStyle(.secondary)
+              .lineLimit(1)
+            Label("Search in Apple Music", systemImage: "arrow.up.right")
+              .font(.callout)
+              .foregroundStyle(.pink)
+              .padding(.top, 3)
+          }
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .contentShape(Rectangle())
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .buttonStyle(.plain)
         .help("\(track.title) — \(track.artist)")
       }
       Divider()

@@ -21,6 +21,20 @@ private final class TestStream: RadioStream {
 
 @MainActor
 struct RadioPlayerTests {
+  @Test func appleMusicSearchKeepsMetadataInOneTerm() throws {
+    let track = try #require(Track(streamTitle: "Beyoncé & JAY-Z - A+B #1?x=2&term=100%"))
+    let url = try #require(track.appleMusicSearchURL)
+    let parts = try #require(URLComponents(url: url, resolvingAgainstBaseURL: false))
+    #expect(parts.scheme == "https")
+    #expect(parts.host == "music.apple.com")
+    #expect(parts.path == "/search")
+    #expect(
+      parts.queryItems == [
+        URLQueryItem(name: "term", value: "Beyoncé & JAY-Z A+B #1?x=2&term=100%")
+      ])
+    #expect(!url.absoluteString.contains("+"))
+  }
+
   @Test func emptyFinalGroupClearsPreviousSong() async {
     let item = AVMutableMetadataItem()
     item.identifier = .icyMetadataStreamTitle
