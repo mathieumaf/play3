@@ -14,6 +14,8 @@ Click the menu bar icon to open a small panel with the station name, playback st
 
 Close the panel and the radio keeps playing. Use the Mac’s play/pause key when Play3 is the active player. If you have several players open, select **Couleur 3** in Control Center to control Play3 directly. A browser with its own media shortcuts can also respond to the global key.
 
+When Couleur 3 sends an artist and title, Play3 shows them in the panel and Control Center. Hover over a long track name in the panel to see the full text. Track information comes directly from the broadcast and can lag behind the audio.
+
 If the stream disconnects or stays stuck connecting for 20 seconds, click **Retry**. You can also pause while connecting to cancel the attempt.
 
 Play3 connects directly to the broadcaster when you press Play. It has no account, analytics or listening history.

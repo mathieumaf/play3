@@ -22,7 +22,11 @@ ffprobe -v error -rw_timeout 7000000 -analyzeduration 1500000 -probesize 64000 \
   -of json 'https://stream.srg-ssr.ch/srgssr/couleur3/aac/192'
 ```
 
-The title is free text. One sample cannot establish how reliably it tracks song changes or what appears during speech.
+## Track display
+
+[LiveStream](../Play3/LiveStream.swift) reads timed ICY `StreamTitle` metadata from the playing item. [Track](../Play3/Track.swift) splits the text at the first spaced hyphen in `Artist - Title` and trims both fields. A blank or incomplete update clears the previous track. Play3 cannot detect the start of speech if the broadcaster keeps sending the previous title or sends no update.
+
+The panel shows the title above the artist. Control Center keeps the station name and uses the radio program field for the artist and title. Both surfaces hide the track while buffering and discard it on pause, error or a new connection.
 
 ## Native integration
 

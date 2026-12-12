@@ -1,17 +1,25 @@
 import AVFoundation
 
 @MainActor
-final class LiveStream: RadioStream {
+final class LiveStream: NSObject, RadioStream,
+  @preconcurrency AVPlayerItemMetadataOutputPushDelegate
+{
   private static let url = URL(string: "https://stream.srg-ssr.ch/srgssr/couleur3/aac/192")!
   private let player = AVPlayer()
   private var observations: [NSKeyValueObservation] = []
   private var notifications: [NSObjectProtocol] = []
   private var timeout: Task<Void, Never>?
+  private var metadataLoad: Task<Void, Never>?
   private var report: (@MainActor (StreamEvent) -> Void)?
 
   func start(_ report: @escaping @MainActor (StreamEvent) -> Void) {
     self.report = report
     let item = AVPlayerItem(url: Self.url)
+    let output = AVPlayerItemMetadataOutput(identifiers: [
+      AVMetadataIdentifier.icyMetadataStreamTitle.rawValue
+    ])
+    output.setDelegate(self, queue: .main)
+    item.add(output)
     observations = [
       item.observe(\.status) { [weak self] _, _ in
         Task { @MainActor in self?.update() }
@@ -39,6 +47,25 @@ final class LiveStream: RadioStream {
     update()
   }
 
+  func metadataOutput(
+    _ output: AVPlayerItemMetadataOutput,
+    didOutputTimedMetadataGroups groups: [AVTimedMetadataGroup],
+    from track: AVPlayerItemTrack?
+  ) {
+    metadataLoad?.cancel()
+    metadataLoad = Task { [weak self] in
+      let track = await Self.latestTrack(in: groups)
+      guard !Task.isCancelled else { return }
+      self?.report?(.track(track))
+    }
+  }
+
+  static func latestTrack(in groups: [AVTimedMetadataGroup]) async -> Track? {
+    let latest = groups.last?.items.last
+    let value = try? await latest?.load(.stringValue)
+    return value.flatMap(Track.init(streamTitle:))
+  }
+
   private func update(timedOut: Bool = false) {
     guard let item = player.currentItem else { return }
     if item.status == .failed || player.status == .failed {
@@ -62,6 +89,7 @@ final class LiveStream: RadioStream {
 
   func stop() {
     report = nil
+    metadataLoad?.cancel()
     timeout?.cancel()
     observations.removeAll()
     for token in notifications { NotificationCenter.default.removeObserver(token) }

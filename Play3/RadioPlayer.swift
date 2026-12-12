@@ -9,6 +9,7 @@ protocol RadioStream: AnyObject {
 
 enum StreamEvent {
   case buffering, playing, failed
+  case track(Track?)
 }
 
 @Observable
@@ -21,6 +22,8 @@ final class RadioPlayer: MediaSessionRepresentable {
   }
 
   private(set) var state = State.idle
+  private var streamTrack: Track?
+  var track: Track? { state == .live ? streamTrack : nil }
   private let makeStream: () -> any RadioStream
   @ObservationIgnored private var stream: (any RadioStream)?
 
@@ -39,6 +42,7 @@ final class RadioPlayer: MediaSessionRepresentable {
       switch event {
       case .buffering: self.state = .connecting
       case .playing: self.state = .live
+      case .track(let track): self.streamTrack = track
       case .failed: self.disconnect(.failed)
       }
     }
@@ -56,6 +60,7 @@ final class RadioPlayer: MediaSessionRepresentable {
   private func disconnect(_ next: State) {
     let previous = stream
     stream = nil
+    streamTrack = nil
     state = next
     previous?.stop()
   }
@@ -65,7 +70,10 @@ final class RadioPlayer: MediaSessionRepresentable {
   let id = "couleur3"
   var content: (any MediaContentRepresentable)? {
     guard state != .idle else { return nil }
-    return RadioContent(id: id, stationName: "Couleur 3", duration: .live, artwork: nil)
+    return RadioContent(
+      id: id, stationName: "Couleur 3",
+      programName: track.map { "\($0.artist) — \($0.title)" },
+      duration: .live, artwork: nil)
   }
 
   var playbackSnapshot: MediaPlaybackSnapshot? {
