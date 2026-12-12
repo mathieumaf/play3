@@ -44,9 +44,12 @@ private struct RadioPanel: View {
     }
   }
 
-  private var action: String {
-    if state == .failed { return "Retry" }
-    return state.isActive ? "Pause" : "Play"
+  private var action: (title: String, icon: String) {
+    switch state {
+    case .failed: ("Retry", "arrow.clockwise")
+    case .connecting, .live: ("Pause", "pause.fill")
+    case .idle, .paused: ("Play", "play.fill")
+    }
   }
 
   var body: some View {
@@ -70,13 +73,13 @@ private struct RadioPanel: View {
           }
         }
         Spacer()
-        Button(action, systemImage: state.isActive ? "pause.fill" : "play.fill", action: toggle)
+        Button(action.title, systemImage: action.icon, action: toggle)
           .labelStyle(.iconOnly)
           .buttonStyle(.borderedProminent)
           .buttonBorderShape(.circle)
           .controlSize(.extraLarge)
           .tint(.pink)
-          .help(action)
+          .help(action.title)
       }
       Divider()
       Button {

@@ -16,6 +16,9 @@ final class LiveStream: RadioStream {
       item.observe(\.status) { [weak self] _, _ in
         Task { @MainActor in self?.update() }
       },
+      player.observe(\.status) { [weak self] _, _ in
+        Task { @MainActor in self?.update() }
+      },
       player.observe(\.timeControlStatus) { [weak self] _, _ in
         Task { @MainActor in self?.update() }
       },
@@ -36,7 +39,7 @@ final class LiveStream: RadioStream {
     update()
   }
 
-  private func update() {
+  private func update(timedOut: Bool = false) {
     guard let item = player.currentItem else { return }
     if item.status == .failed || player.status == .failed {
       report?(.failed)
@@ -44,12 +47,15 @@ final class LiveStream: RadioStream {
       timeout?.cancel()
       timeout = nil
       report?(.playing)
+    } else if timedOut {
+      report?(.failed)
     } else if timeout == nil {
       report?(.buffering)
       timeout = Task { [weak self] in
         try? await Task.sleep(for: .seconds(20))
         guard !Task.isCancelled else { return }
-        self?.report?(.failed)
+        // Playback can recover before its observation reaches the main actor.
+        self?.update(timedOut: true)
       }
     }
   }
