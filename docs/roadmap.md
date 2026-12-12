@@ -7,11 +7,11 @@
 - [x] Create a native Xcode app target, a hosted test target, a shared scheme and a menu bar panel.
 - [x] Create the public MIT repository.
 - [x] Document the [manual Mac checks](../AGENTS.md#proof) and configure automatic reviews.
-- [ ] Verify the build, offline tests and automatic reviews on a pull request, then protect the default branch.
+- [x] Verify the build, offline tests and automatic reviews on a pull request, then protect the default branch.
 
 ## 2. Play Couleur 3 and control it from macOS
 
-The first working build should pass this sequence on a Mac.
+Use this sequence to verify live playback on a Mac.
 
 1. Launch Play3. Only the menu bar icon appears. The app stays silent and leaves other players’ media controls alone.
 2. Open the panel and press **Play**. The state changes from **Connecting** to **Live** when audio starts. Closing the panel keeps the radio playing.

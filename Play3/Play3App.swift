@@ -1,28 +1,98 @@
 import AppKit
+import NowPlaying
 import SwiftUI
 
 @main
 struct Play3App: App {
+  @State private var radio = RadioPlayer()
+  @State private var session: MediaSession<RadioPlayer>?
+
   var body: some Scene {
     MenuBarExtra {
-      VStack(alignment: .leading, spacing: 12) {
-        Label("Couleur 3", systemImage: "antenna.radiowaves.left.and.right")
-          .font(.headline)
-        Text("Playback isn’t available in this build.")
-          .font(.callout)
-          .foregroundStyle(.secondary)
-        Divider()
-        Button("Quit Play3") {
-          NSApplication.shared.terminate(nil)
-        }
-        .keyboardShortcut("q")
-      }
-      .padding()
-      .frame(width: 260, alignment: .leading)
+      RadioPanel(state: radio.state, toggle: toggle)
     } label: {
-      Image(systemName: "radio")
+      Image(systemName: radio.state == .live ? "radio.fill" : "radio")
         .accessibilityLabel("Play3")
     }
     .menuBarExtraStyle(.window)
+  }
+
+  private func toggle() {
+    radio.toggle()
+    guard radio.state.isActive else { return }
+
+    // Register only after the first user action. Keep the session through pauses.
+    let current = session ?? MediaSession(radio)
+    session = current
+    if !current.isApplicationPrimary {
+      Task { try? await current.requestToBecomeApplicationPrimary() }
+    }
+  }
+}
+
+private struct RadioPanel: View {
+  let state: RadioPlayer.State
+  let toggle: () -> Void
+
+  private var status: String {
+    switch state {
+    case .idle: "Ready"
+    case .connecting: "Connecting…"
+    case .live: "Live"
+    case .paused: "Paused"
+    case .failed: "Can’t connect"
+    }
+  }
+
+  private var action: String {
+    if state == .failed { return "Retry" }
+    return state.isActive ? "Pause" : "Play"
+  }
+
+  var body: some View {
+    VStack(spacing: 12) {
+      HStack(spacing: 12) {
+        Image(systemName: "antenna.radiowaves.left.and.right")
+          .font(.system(size: 24, weight: .medium))
+          .foregroundStyle(.white)
+          .frame(width: 48, height: 48)
+          .background(.pink.gradient, in: .rect(cornerRadius: 12))
+          .accessibilityHidden(true)
+        VStack(alignment: .leading, spacing: 3) {
+          Text("Couleur 3").font(.headline)
+          HStack(spacing: 5) {
+            if state == .live {
+              Circle().fill(.pink).frame(width: 7, height: 7)
+            } else if state == .connecting {
+              ProgressView().controlSize(.mini)
+            }
+            Text(status).font(.callout).foregroundStyle(.secondary)
+          }
+        }
+        Spacer()
+        Button(action, systemImage: state.isActive ? "pause.fill" : "play.fill", action: toggle)
+          .labelStyle(.iconOnly)
+          .buttonStyle(.borderedProminent)
+          .buttonBorderShape(.circle)
+          .controlSize(.extraLarge)
+          .tint(.pink)
+          .help(action)
+      }
+      Divider()
+      Button {
+        NSApplication.shared.terminate(nil)
+      } label: {
+        HStack {
+          Text("Quit Play3")
+          Spacer()
+          Text("⌘Q").foregroundStyle(.secondary).accessibilityHidden(true)
+        }
+        .contentShape(Rectangle())
+      }
+      .buttonStyle(.plain)
+      .keyboardShortcut("q")
+    }
+    .padding()
+    .frame(width: 276)
   }
 }
