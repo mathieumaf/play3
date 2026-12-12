@@ -1,3 +1,4 @@
+import AVFoundation
 import NowPlaying
 import Testing
 
@@ -20,6 +21,16 @@ private final class TestStream: RadioStream {
 
 @MainActor
 struct RadioPlayerTests {
+  @Test func emptyFinalGroupClearsPreviousSong() async {
+    let item = AVMutableMetadataItem()
+    item.identifier = .icyMetadataStreamTitle
+    item.value = "Artist - Song" as NSString
+    let song = AVTimedMetadataGroup(items: [item], timeRange: .zero)
+    let empty = AVTimedMetadataGroup(items: [], timeRange: .zero)
+    #expect(await LiveStream.latestTrack(in: [song])?.title == "Song")
+    #expect(await LiveStream.latestTrack(in: [song, empty]) == nil)
+  }
+
   @Test func trackFollowsLivePlayback() throws {
     let stream = TestStream()
     let radio = RadioPlayer { stream }

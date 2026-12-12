@@ -53,12 +53,17 @@ final class LiveStream: NSObject, RadioStream,
     from track: AVPlayerItemTrack?
   ) {
     metadataLoad?.cancel()
-    let latest = groups.flatMap(\.items).last
     metadataLoad = Task { [weak self] in
-      let value = try? await latest?.load(.stringValue)
+      let track = await Self.latestTrack(in: groups)
       guard !Task.isCancelled else { return }
-      self?.report?(.track(value.flatMap(Track.init(streamTitle:))))
+      self?.report?(.track(track))
     }
+  }
+
+  static func latestTrack(in groups: [AVTimedMetadataGroup]) async -> Track? {
+    let latest = groups.last?.items.last
+    let value = try? await latest?.load(.stringValue)
+    return value.flatMap(Track.init(streamTitle:))
   }
 
   private func update(timedOut: Bool = false) {
