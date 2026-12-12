@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: xcode-27
+    timeout-minutes: 15
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Lint Swift
+        run: xcrun swift-format lint --strict --recursive Play3 Play3Tests
+      - name: Run offline tests
+        run: xcodebuild -project Play3.xcodeproj -scheme Play3 -destination 'platform=macOS,arch=arm64' -derivedDataPath .build test
+      - name: Build Release
+        run: xcodebuild -project Play3.xcodeproj -scheme Play3 -configuration Release -destination 'platform=macOS,arch=arm64' -derivedDataPath .build build
