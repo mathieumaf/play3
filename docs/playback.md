@@ -28,6 +28,8 @@ ffprobe -v error -rw_timeout 7000000 -analyzeduration 1500000 -probesize 64000 \
 
 The panel shows the title above the artist. Control Center keeps the station name and uses the radio program field for the artist and title. Both surfaces hide the track while buffering and discard it on pause, error or a new connection.
 
+To check **Search in Apple Music**, click the track in the panel with Music installed. Verify the default browser shows Apple Music results for the artist and title while the radio keeps playing. Opening the URL separately misses a macOS routing issue where Music opens with an empty search field.
+
 ## Native integration
 
 The app owns a [RadioPlayer](../Play3/RadioPlayer.swift) independently of the [MenuBarExtra](https://developer.apple.com/documentation/swiftui/menubarextra) panel. The first press of **Play** creates a local [Now Playing session](https://developer.apple.com/documentation/nowplaying/publishing-media-sessions) using live radio content. The panel and macOS share the same play, pause and toggle actions. macOS chooses which player receives global media keys.

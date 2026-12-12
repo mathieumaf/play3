@@ -34,6 +34,21 @@ private struct RadioPanel: View {
   let state: RadioPlayer.State
   let track: Track?
   let toggle: () -> Void
+  @State private var searchFailed = false
+
+  private func openSearch(_ url: URL) async {
+    // A universal link can open Music with an empty search. Target the default browser directly.
+    let workspace = NSWorkspace.shared
+    guard let browser = workspace.urlForApplication(toOpen: URL(string: "https:")!) else {
+      searchFailed = true
+      return
+    }
+    do {
+      _ = try await workspace.open([url], withApplicationAt: browser, configuration: .init())
+    } catch {
+      searchFailed = true
+    }
+  }
 
   private var status: String {
     switch state {
@@ -83,7 +98,9 @@ private struct RadioPanel: View {
           .help(action.title)
       }
       if let track, let url = track.appleMusicSearchURL {
-        Link(destination: url) {
+        Button {
+          Task { await openSearch(url) }
+        } label: {
           VStack(alignment: .leading, spacing: 3) {
             Text(verbatim: track.title)
               .font(.headline)
@@ -100,7 +117,7 @@ private struct RadioPanel: View {
           .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .help("\(track.title) — \(track.artist)")
+        .help("\(track.title) — \(track.artist)\nOpen in your default browser")
       }
       Divider()
       Button {
@@ -118,5 +135,8 @@ private struct RadioPanel: View {
     }
     .padding()
     .frame(width: 276)
+    .alert("Couldn’t open your browser", isPresented: $searchFailed) {
+      Button("OK") {}
+    }
   }
 }
