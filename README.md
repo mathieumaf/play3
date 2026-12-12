@@ -1,10 +1,14 @@
 # Play3
 
-Play3 is a planned macOS menu bar app for listening to [RTS Couleur 3](https://www.rts.ch/audio-podcast/livepopup/rts-couleur3/) live.
+Play3 is a macOS menu bar app for listening to [RTS Couleur 3](https://www.rts.ch/audio-podcast/livepopup/rts-couleur3/) live.
 
-**Status** — Planning. The stream has been tested with AVPlayer. There is no app build yet.
+**Status** — The current build opens a menu bar panel and supports Quit. Live playback and system media controls are planned.
 
-## First release
+## Run locally
+
+Open `Play3.xcodeproj` in Xcode 27.2 on macOS 27 or later. Select the **Play3** scheme and **My Mac**, then press **⌘R**. Click the radio icon in the menu bar to open the panel. Press **⌘U** to run the offline tests.
+
+## Planned first release
 
 Click the menu bar icon to open a small panel with the station name, playback status, **Play** or **Pause**, and **Quit**. Launching Play3 is silent. Press **Play** to tune in. After a pause, **Play** takes you straight back to the live broadcast.
 

@@ -1,0 +1,237 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 77;
+	objects = {
+		000000000000000000000006 /* project */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				TargetAttributes = { 000000000000000000000001 = { TestTargetID = 000000000000000000000002; }; };
+			};
+			buildConfigurationList = 000000000000000000000003;
+			developmentRegion = en;
+			knownRegions = (en, Base, );
+			mainGroup = 000000000000000000000004;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 000000000000000000000005;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (000000000000000000000002, 000000000000000000000001, );
+		};
+		000000000000000000000004 /* root */ = {
+			isa = PBXGroup;
+			children = (000000000000000000000007, 000000000000000000000008, 000000000000000000000005, );
+			sourceTree = "<group>";
+		};
+		000000000000000000000005 /* Products */ = {
+			isa = PBXGroup;
+			children = (000000000000000000000009, 00000000000000000000000A, );
+			name = Products;
+			sourceTree = "<group>";
+		};
+		000000000000000000000009 /* Play3.app */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = Play3.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		000000000000000000000007 /* Play3 sources */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Play3;
+			sourceTree = "<group>";
+		};
+		000000000000000000000002 /* Play3 */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 00000000000000000000000B;
+			buildPhases = (00000000000000000000000C, 00000000000000000000000D, 00000000000000000000000E, );
+			buildRules = ();
+			dependencies = ();
+			fileSystemSynchronizedGroups = (000000000000000000000007, );
+			name = Play3;
+			productName = Play3;
+			productReference = 000000000000000000000009;
+			productType = "com.apple.product-type.application";
+		};
+		00000000000000000000000C /* Play3 Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		00000000000000000000000D /* Play3 Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		00000000000000000000000E /* Play3 Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		00000000000000000000000A /* Play3Tests.xctest */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle;
+			includeInIndex = 0;
+			path = Play3Tests.xctest;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		000000000000000000000008 /* Play3Tests sources */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Play3Tests;
+			sourceTree = "<group>";
+		};
+		000000000000000000000001 /* Play3Tests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 00000000000000000000000F;
+			buildPhases = (000000000000000000000010, 000000000000000000000011, 000000000000000000000012, );
+			buildRules = ();
+			dependencies = (000000000000000000000013, );
+			fileSystemSynchronizedGroups = (000000000000000000000008, );
+			name = Play3Tests;
+			productName = Play3Tests;
+			productReference = 00000000000000000000000A;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		000000000000000000000010 /* Play3Tests Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000000000011 /* Play3Tests Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000000000012 /* Play3Tests Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000000000014 /* proxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 000000000000000000000006;
+			proxyType = 1;
+			remoteGlobalIDString = 000000000000000000000002;
+			remoteInfo = Play3;
+		};
+		000000000000000000000013 /* dependency */ = {
+			isa = PBXTargetDependency;
+			target = 000000000000000000000002;
+			targetProxy = 000000000000000000000014;
+		};
+		000000000000000000000015 /* project Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CODE_SIGN_IDENTITY = "-";
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 6.0;
+				SWIFT_TREAT_WARNINGS_AS_ERRORS = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				ENABLE_TESTABILITY = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+			};
+			name = Debug;
+		};
+		000000000000000000000016 /* project Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CODE_SIGN_IDENTITY = "-";
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 6.0;
+				SWIFT_TREAT_WARNINGS_AS_ERRORS = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+		000000000000000000000003 /* project configs */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (000000000000000000000015, 000000000000000000000016, );
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		000000000000000000000017 /* Play3 Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.github.mathieumaf.Play3;
+				CURRENT_PROJECT_VERSION = 1;
+				MARKETING_VERSION = 0.1.0;
+				CODE_SIGN_ENTITLEMENTS = Play3/Play3.entitlements;
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_KEY_LSUIElement = YES;
+			};
+			name = Debug;
+		};
+		000000000000000000000018 /* Play3 Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.github.mathieumaf.Play3;
+				CURRENT_PROJECT_VERSION = 1;
+				MARKETING_VERSION = 0.1.0;
+				CODE_SIGN_ENTITLEMENTS = Play3/Play3.entitlements;
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_KEY_LSUIElement = YES;
+			};
+			name = Release;
+		};
+		00000000000000000000000B /* Play3 configs */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (000000000000000000000017, 000000000000000000000018, );
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		000000000000000000000019 /* Play3Tests Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.github.mathieumaf.Play3Tests;
+				CURRENT_PROJECT_VERSION = 1;
+				MARKETING_VERSION = 0.1.0;
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Play3.app/Contents/MacOS/Play3";
+			};
+			name = Debug;
+		};
+		00000000000000000000001A /* Play3Tests Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.github.mathieumaf.Play3Tests;
+				CURRENT_PROJECT_VERSION = 1;
+				MARKETING_VERSION = 0.1.0;
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Play3.app/Contents/MacOS/Play3";
+			};
+			name = Release;
+		};
+		00000000000000000000000F /* Play3Tests configs */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (000000000000000000000019, 00000000000000000000001A, );
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+	};
+	rootObject = 000000000000000000000006;
+}
