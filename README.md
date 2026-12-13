@@ -16,7 +16,7 @@ Close the panel and the radio keeps playing. Use the Mac’s play/pause key when
 
 When Couleur 3 sends an artist and title, Play3 shows them in the panel and Control Center. Hover over a long track name in the panel to see the full text. Track information comes directly from the broadcast and can lag behind the audio.
 
-Click the track or **Open in Apple Music** to open the song in the Music app. Play3 looks up the artist and title in the Apple Music catalog only when you click and never starts playback in Music. The radio keeps playing while you browse. If no song matches, Play3 says so instead of guessing.
+Click the track or **Open in Apple Music** to open the song in the Music app. Play3 looks up the artist and title in the Apple Music catalog only when you click and never starts playback in Music. The radio keeps playing while you browse. If the song isn’t in the catalog, Play3 opens the artist instead, or says so when the artist is missing too.
 
 If the stream disconnects or stays stuck connecting for 20 seconds, click **Retry**. You can also pause while connecting to cancel the attempt.
 

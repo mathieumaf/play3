@@ -47,22 +47,22 @@ private struct RadioPanel: View {
     }
     lookingUp = track
     defer { lookingUp = nil }
-    let song: URL?
+    let destination: URL?
     do {
-      song = try await AppleMusic.songURL(for: track)
+      destination = try await AppleMusic.destination(for: track)
     } catch {
       failure = "Play3 couldn’t reach Apple Music. Check your connection and try again."
       return
     }
-    guard let song else {
+    guard let destination else {
       failure = "“\(track.title)” by \(track.artist) isn’t in the Apple Music catalog."
       return
     }
-    // Hand the song link to Music explicitly. It ignores the query of search links.
+    // Hand the catalog link to Music explicitly. It ignores the query of search links.
     do {
-      _ = try await workspace.open([song], withApplicationAt: music, configuration: .init())
+      _ = try await workspace.open([destination], withApplicationAt: music, configuration: .init())
     } catch {
-      failure = "Apple Music couldn’t open the song."
+      failure = "Apple Music couldn’t open the link."
     }
   }
 

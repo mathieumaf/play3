@@ -78,6 +78,45 @@ struct RadioPlayerTests {
     #expect(try AppleMusic.songURL(in: Data(#"{"results": []}"#.utf8), for: track) == nil)
   }
 
+  @Test func appleMusicFindsNewReleasesThroughTheArtist() throws {
+    let track = try #require(Track(streamTitle: "FONTAINES D.C. - Japan"))
+    let artists = Data(
+      """
+      {"resultCount": 2, "results": [
+        {"wrapperType": "artist", "artistName": "Fontaines D.C. Tribute", "artistId": 1,
+         "artistLinkUrl": "https://music.apple.com/ch/artist/tribute/1?uo=4"},
+        {"wrapperType": "artist", "artistName": "Fontaines D.C.", "artistId": 1341828470,
+         "artistLinkUrl": "https://music.apple.com/ch/artist/fontaines-d-c/1341828470?uo=4"}
+      ]}
+      """.utf8)
+    let artist = try #require(try AppleMusic.artist(in: artists, for: track))
+    #expect(artist.id == 1_341_828_470)
+    #expect(
+      artist.url.absoluteString == "https://music.apple.com/ch/artist/fontaines-d-c/1341828470")
+
+    let lookup = try #require(AppleMusic.artistSongsURL(artistID: artist.id, region: "CH"))
+    let parts = try #require(URLComponents(url: lookup, resolvingAgainstBaseURL: false))
+    #expect(parts.host == "itunes.apple.com")
+    #expect(parts.path == "/lookup")
+    #expect(parts.queryItems?.first { $0.name == "id" }?.value == "1341828470")
+    #expect(parts.queryItems?.first { $0.name == "sort" }?.value == "recent")
+
+    let songs = Data(
+      """
+      {"resultCount": 3, "results": [
+        {"wrapperType": "artist", "artistName": "Fontaines D.C.", "artistId": 1341828470,
+         "artistLinkUrl": "https://music.apple.com/ch/artist/fontaines-d-c/1341828470?uo=4"},
+        {"wrapperType": "track", "artistName": "Fontaines D.C.", "trackName": "Intimate",
+         "trackViewUrl": "https://music.apple.com/ch/album/intimate/6792085051?i=6792085548&uo=4"},
+        {"wrapperType": "track", "artistName": "Fontaines D.C.", "trackName": "Japan",
+         "trackViewUrl": "https://music.apple.com/ch/album/japan/6792085051?i=6792085543&uo=4"}
+      ]}
+      """.utf8)
+    #expect(
+      try AppleMusic.songURL(in: songs, for: track)?.absoluteString
+        == "https://music.apple.com/ch/album/japan/6792085051?i=6792085543")
+  }
+
   @Test func emptyFinalGroupClearsPreviousSong() async {
     let item = AVMutableMetadataItem()
     item.identifier = .icyMetadataStreamTitle
