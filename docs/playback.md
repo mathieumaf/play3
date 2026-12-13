@@ -28,7 +28,7 @@ ffprobe -v error -rw_timeout 7000000 -analyzeduration 1500000 -probesize 64000 \
 
 The panel shows the title above the artist. Control Center keeps the station name and uses the radio program field for the artist and title. Both surfaces hide the track while buffering and discard it on pause, error or a new connection.
 
-To check **Search in Apple Music**, click the track in the panel with Music installed. Verify the default browser shows Apple Music results for the artist and title while the radio keeps playing. Opening the URL separately misses a macOS routing issue where Music opens with an empty search field.
+To check **Open in Apple Music**, click the track in the panel with Music installed. Verify that Music shows the album with the song while the radio keeps playing and Music stays stopped. [AppleMusic](../Play3/AppleMusic.swift) resolves the song first with the public [iTunes Search API](https://performance-partners.apple.com/search-api) because Music 1.7 ignores the query in `music.apple.com/search` links, whether they arrive as HTTPS or `music://` URLs. It keeps the first result whose artist and title match the broadcast, ignoring case and accents, and opens its `music.apple.com` song link with Music.
 
 ## Native integration
 

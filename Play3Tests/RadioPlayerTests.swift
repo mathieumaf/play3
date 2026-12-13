@@ -1,4 +1,5 @@
 import AVFoundation
+import Foundation
 import NowPlaying
 import Testing
 
@@ -21,18 +22,60 @@ private final class TestStream: RadioStream {
 
 @MainActor
 struct RadioPlayerTests {
-  @Test func appleMusicSearchKeepsMetadataInOneTerm() throws {
+  @Test func appleMusicLookupKeepsMetadataInOneTerm() throws {
     let track = try #require(Track(streamTitle: "Beyoncé & JAY-Z - A+B #1?x=2&term=100%"))
-    let url = try #require(track.appleMusicSearchURL)
+    let url = try #require(AppleMusic.lookupURL(for: track, region: "CH"))
     let parts = try #require(URLComponents(url: url, resolvingAgainstBaseURL: false))
     #expect(parts.scheme == "https")
-    #expect(parts.host == "music.apple.com")
+    #expect(parts.host == "itunes.apple.com")
     #expect(parts.path == "/search")
     #expect(
       parts.queryItems == [
-        URLQueryItem(name: "term", value: "Beyoncé & JAY-Z A+B #1?x=2&term=100%")
+        URLQueryItem(name: "term", value: "Beyoncé & JAY-Z A+B #1?x=2&term=100%"),
+        URLQueryItem(name: "media", value: "music"),
+        URLQueryItem(name: "entity", value: "song"),
+        URLQueryItem(name: "limit", value: "10"),
+        URLQueryItem(name: "country", value: "CH"),
       ])
     #expect(!url.absoluteString.contains("+"))
+    let world = try #require(AppleMusic.lookupURL(for: track, region: "001"))
+    #expect(!world.absoluteString.contains("country"))
+  }
+
+  @Test func appleMusicPicksTheMatchingSong() throws {
+    let track = try #require(Track(streamTitle: "FILTER - Take a picture"))
+    let data = Data(
+      """
+      {"resultCount": 4, "results": [
+        {"artistName": "BOYNEXTDOOR", "trackName": "Take a Picture",
+         "trackViewUrl": "https://music.apple.com/ch/album/x/1?i=2&uo=4"},
+        {"artistName": "Filter", "trackName": "Take a Picture (Live)",
+         "trackViewUrl": "https://music.apple.com/ch/album/x/3?i=4&uo=4"},
+        {"artistName": "Filter", "trackName": "Take a Picture",
+         "trackViewUrl": "https://music.apple.com/ch/album/take-a-picture/5?i=6&uo=4#top"},
+        {"artistName": "Filter", "trackName": "Take a Picture",
+         "trackViewUrl": "https://music.apple.com/ch/album/take-a-picture/7?i=8"}
+      ]}
+      """.utf8)
+    let url = try AppleMusic.songURL(in: data, for: track)
+    #expect(url?.absoluteString == "https://music.apple.com/ch/album/take-a-picture/5?i=6")
+  }
+
+  @Test func appleMusicRejectsMismatchesAndForeignLinks() throws {
+    let track = try #require(Track(streamTitle: "Earth, Wind & Fire - September"))
+    let data = Data(
+      """
+      {"resultCount": 3, "results": [
+        {"artistName": "", "trackName": "September",
+         "trackViewUrl": "https://music.apple.com/ch/album/x/1?i=2"},
+        {"artistName": "Earth, Wind & Fire", "trackName": "September",
+         "trackViewUrl": "http://music.apple.com/ch/album/x/3?i=4"},
+        {"artistName": "Earth, Wind & Fire", "trackName": "September",
+         "trackViewUrl": "https://example.com/ch/album/x/5?i=6"}
+      ]}
+      """.utf8)
+    #expect(try AppleMusic.songURL(in: data, for: track) == nil)
+    #expect(try AppleMusic.songURL(in: Data(#"{"results": []}"#.utf8), for: track) == nil)
   }
 
   @Test func emptyFinalGroupClearsPreviousSong() async {
