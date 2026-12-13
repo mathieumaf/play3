@@ -34,6 +34,37 @@ private struct RadioPanel: View {
   let state: RadioPlayer.State
   let track: Track?
   let toggle: () -> Void
+  @State private var lookingUp: Track?
+  @State private var failure: String?
+
+  private func openInMusic(_ track: Track) async {
+    guard lookingUp == nil else { return }
+    let workspace = NSWorkspace.shared
+    guard let music = workspace.urlForApplication(withBundleIdentifier: AppleMusic.bundleIdentifier)
+    else {
+      failure = "Apple Music isn’t installed on this Mac."
+      return
+    }
+    lookingUp = track
+    defer { lookingUp = nil }
+    let destination: URL?
+    do {
+      destination = try await AppleMusic.destination(for: track)
+    } catch {
+      failure = "Play3 couldn’t reach Apple Music. Check your connection and try again."
+      return
+    }
+    guard let destination else {
+      failure = "“\(track.title)” by \(track.artist) isn’t in the Apple Music catalog."
+      return
+    }
+    // Hand the catalog link to Music explicitly. It ignores the query of search links.
+    do {
+      _ = try await workspace.open([destination], withApplicationAt: music, configuration: .init())
+    } catch {
+      failure = "Apple Music couldn’t open the link."
+    }
+  }
 
   private var status: String {
     switch state {
@@ -83,16 +114,32 @@ private struct RadioPanel: View {
           .help(action.title)
       }
       if let track {
-        VStack(alignment: .leading, spacing: 3) {
-          Text(verbatim: track.title)
-            .font(.headline)
-            .lineLimit(2)
-          Text(verbatim: track.artist)
-            .foregroundStyle(.secondary)
-            .lineLimit(1)
+        Button {
+          Task { await openInMusic(track) }
+        } label: {
+          VStack(alignment: .leading, spacing: 3) {
+            Text(verbatim: track.title)
+              .font(.headline)
+              .lineLimit(2)
+            Text(verbatim: track.artist)
+              .foregroundStyle(.secondary)
+              .lineLimit(1)
+            HStack(spacing: 5) {
+              Label("Open in Apple Music", systemImage: "arrow.up.right")
+              if lookingUp == track {
+                ProgressView().controlSize(.mini)
+              }
+            }
+            .font(.callout)
+            .foregroundStyle(.pink)
+            .padding(.top, 3)
+          }
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .contentShape(Rectangle())
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .help("\(track.title) — \(track.artist)")
+        .buttonStyle(.plain)
+        .disabled(lookingUp != nil)
+        .help("\(track.title) — \(track.artist)\nOpen the song in the Music app")
       }
       Divider()
       Button {
@@ -110,5 +157,13 @@ private struct RadioPanel: View {
     }
     .padding()
     .frame(width: 276)
+    .alert(
+      "Couldn’t open Apple Music",
+      isPresented: Binding(get: { failure != nil }, set: { if !$0 { failure = nil } })
+    ) {
+      Button("OK") {}
+    } message: {
+      Text(verbatim: failure ?? "")
+    }
   }
 }
