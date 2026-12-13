@@ -55,20 +55,24 @@ enum AppleMusic {
       ], region: region)
   }
 
-  /// Picks the first song whose artist and title match the track, ignoring case and accents.
+  /// Picks the best song for the track, ignoring case and accents.
+  ///
+  /// An exact title beats a version such as "Title (Live)" or "Title - 2018 Remaster", and the
+  /// same artist beats a shared credit. Any other title or artist never matches.
   static func songURL(in data: Data, for track: Track) throws -> URL? {
     let title = normalized(track.title)
-    let candidates = try decode(data).compactMap { item -> (title: String, url: URL)? in
+    let artist = normalized(track.artist)
+    var best: (rank: Int, url: URL)?
+    for item in try decode(data) {
       guard
-        let name = item.artistName, matches(name, track.artist),
-        let trackName = item.trackName,
+        let name = item.artistName, let artistRank = artistRank(normalized(name), artist),
+        let trackName = item.trackName, let titleRank = titleRank(normalized(trackName), title),
         let link = item.trackViewUrl, let url = musicURL(link)
-      else { return nil }
-      return (normalized(trackName), url)
+      else { continue }
+      let rank = titleRank * 2 + artistRank
+      if rank < best?.rank ?? .max { best = (rank, url) }
     }
-    let match =
-      candidates.first { $0.title == title } ?? candidates.first { $0.title.hasPrefix(title) }
-    return match?.url
+    return best?.url
   }
 
   /// Picks the artist whose name equals the track's artist, ignoring case and accents.
@@ -135,10 +139,27 @@ enum AppleMusic {
     return parts.url
   }
 
-  private static func matches(_ name: String, _ artist: String) -> Bool {
-    let name = normalized(name)
-    let artist = normalized(artist)
-    return !name.isEmpty && (name.contains(artist) || artist.contains(name))
+  /// Ranks the same artist first, then a catalog credit that lists the artist by name.
+  ///
+  /// Only the catalog credit is split, because band names such as Earth, Wind & Fire contain
+  /// the same separators.
+  private static func artistRank(_ credit: String, _ artist: String) -> Int? {
+    if credit == artist { return 0 }
+    let separators = [", ", " & ", " feat. ", " ft. ", " featuring ", " x ", " with "]
+    var names = [credit]
+    for separator in separators {
+      names = names.flatMap { $0.components(separatedBy: separator) }
+    }
+    return names.contains(artist) ? 1 : nil
+  }
+
+  /// Ranks the exact title first, then a version that adds a bracketed or dashed suffix.
+  private static func titleRank(_ name: String, _ title: String) -> Int? {
+    if name == title { return 0 }
+    let isVersion = { (long: String, short: String) in
+      [" (", " [", " - "].contains { long.hasPrefix(short + $0) }
+    }
+    return isVersion(name, title) || isVersion(title, name) ? 1 : nil
   }
 
   /// Accepts only HTTPS links on music.apple.com and drops tracking parameters.

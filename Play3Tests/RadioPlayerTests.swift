@@ -78,6 +78,32 @@ struct RadioPlayerTests {
     #expect(try AppleMusic.songURL(in: Data(#"{"results": []}"#.utf8), for: track) == nil)
   }
 
+  @Test func appleMusicRequiresTheSameSongAndArtist() throws {
+    let track = try #require(Track(streamTitle: "U2 - One"))
+    func pick(_ results: String) throws -> String? {
+      try AppleMusic.songURL(in: Data(#"{"results": [\#(results)]}"#.utf8), for: track)?
+        .absoluteString
+    }
+    func song(_ artist: String, _ title: String, _ id: Int) -> String {
+      #"{"artistName": "\#(artist)", "trackName": "\#(title)", "#
+        + #""trackViewUrl": "https://music.apple.com/ch/album/x/1?i=\#(id)"}"#
+    }
+    let album = "https://music.apple.com/ch/album/x/1?i="
+    #expect(try pick(song("U2", "One Tree Hill", 1)) == nil)
+    #expect(try pick(song("U2 Tribute Band", "One", 1)) == nil)
+    #expect(
+      try pick([song("U2 Tribute Band", "One", 1), song("U2", "One", 2)].joined(separator: ","))
+        == album + "2")
+    #expect(
+      try pick(
+        [song("U2", "One (Live)", 1), song("Mary J. Blige & U2", "One", 2)].joined(separator: ","))
+        == album + "2")
+    #expect(
+      try pick([song("Mary J. Blige & U2", "One", 1), song("U2", "One", 2)].joined(separator: ","))
+        == album + "2")
+    #expect(try pick(song("U2", "One - Remastered 2011", 1)) == album + "1")
+  }
+
   @Test func appleMusicFindsNewReleasesThroughTheArtist() throws {
     let track = try #require(Track(streamTitle: "FONTAINES D.C. - Japan"))
     let artists = Data(
